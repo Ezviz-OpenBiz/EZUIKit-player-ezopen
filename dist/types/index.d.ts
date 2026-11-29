@@ -657,6 +657,44 @@ declare class FECCorrect {
 
 /**
  * 设置水印参数
+ *
+ * 水印分两种类型，由 `fontRotate.fFillFullScreen` 决定：
+ * - `true`：全屏平铺（斜体）水印，全局只有一个，后设置的会覆盖先设置的；
+ * - `false`：单行水印，可以叠加设置多个。
+ *
+ * @example 全屏平铺水印（fFillFullScreen 为 true，行列数由 fontNumber 控制）
+ * ```ts
+ * player.setWaterMark({
+ *   fontString: ["EZVIZ-watermark", "2026/03/18"], // 多行文案
+ *   startPos: { fX: 0, fY: 0 },
+ *   fontColor: { fR: 1, fG: 1, fB: 1, fA: 0.7 }, // [0,1]，= number / 255
+ *   fontSize: { nFontWidth: 48, nFontHeight: 48 }, // 以 1920×1080 为基准，随窗口等比缩放
+ *   fontRotate: { fRotateAngle: 45, fFillFullScreen: true },
+ *   fontNumber: { nRowNumber: 4, nColNumber: 4 }, // 取值范围 [3,13]
+ *   space: 2,
+ * });
+ * ```
+ *
+ * @example 单行水印（fFillFullScreen 为 false，可多次调用叠加不同位置）
+ * ```ts
+ * player.setWaterMark({
+ *   fontString: ["左上角水印"],
+ *   startPos: { fX: 0.02, fY: 0.02 },
+ *   fontColor: { fR: 1, fG: 0, fB: 0, fA: 1 },
+ *   fontSize: { nFontWidth: 32, nFontHeight: 32 },
+ *   fontRotate: { fRotateAngle: 0, fFillFullScreen: false },
+ * });
+ * player.setWaterMark({
+ *   fontString: ["右下角水印"],
+ *   startPos: { fX: 0.8, fY: 0.9 },
+ *   fontRotate: { fRotateAngle: 0, fFillFullScreen: false },
+ * });
+ * ```
+ *
+ * @example 通过 closeSingleWater 清除之前设置的所有单行水印（其余字段会被忽略）
+ * ```ts
+ * player.setWaterMark({ fontString: [], closeSingleWater: true });
+ * ```
  */
 interface WaterMarkParams {
     /** 文本信息（必填） */
@@ -692,8 +730,12 @@ interface WaterMarkParams {
     };
     /** 多行字间距：建议取值范围>1。 */
     space?: number;
-    /** 多行字的对齐方式：0 表示居中对齐，1 表示左对齐  @since 8.2.2 */
-    fontAlign?: 0 | 1;
+    /**
+     * 为 true 时清除之前设置的所有单行水印，此时其余字段被忽略，
+     * 且 `fontRotate.fFillFullScreen` 会被强制按 false 处理（不会影响全屏平铺水印）。
+     * 等价于 `player.setWaterMark("closeSingleWater")`。
+     */
+    closeSingleWater?: boolean;
     /** @since 8.0.8  8.2.2 开始不支持外部设置 */
     pstCanvasAdapt: {
         /**
@@ -717,6 +759,14 @@ interface WaterMarkParams {
         nBaseCanvasHeight: number;
     };
 }
+/**
+ * setWaterMark 支持的入参：
+ * - `WaterMarkParams`：设置水印（`closeSingleWater: true` 时为清除所有单行水印）；
+ * - `null`：清除全部文字水印（全屏平铺 + 单行）；
+ * - `"closeSingleWater"`：只清除所有单行水印，不影响全屏平铺水印；
+ * - `"closeFillFullScreenWater"`：只清除全屏平铺水印，不影响单行水印。
+ */
+type SetWaterMarkParam = WaterMarkParams | null | "closeSingleWater" | "closeFillFullScreenWater";
 
 /**
  * 设置图片水印参数
@@ -724,8 +774,8 @@ interface WaterMarkParams {
 interface WaterMarkImageParams {
     /** 图片二进制数据（必填） */
     imageData: ArrayBuffer | Uint8Array;
-    /** 图片类型（必填），例如：'jpeg'、'jpg'、'png'、'bmp'、'webp'、'gif'（gif 自动轮询）、'avif' */
-    imageType: string;
+    /** 图片类型（必填），例如：'jpeg'、'jpg'、'png'、'bmp'、'webp'、'gif'（gif 自动轮询）、'avif' ， 如果没有内部会根据数据进行判断 */
+    imageType?: string;
     /**
      * 图片在视频中的位置，取值范围 [0,1]，左上角是原点。
      * 例如取 (0,1,0,1) 时会覆盖整个视频画面；取值异常（<0 或 >1）则默认显示在 (0,0.1,0,0.1) 的位置。
@@ -777,7 +827,7 @@ interface EZopenPlayerOptions extends PlayerOptions {
     decodeEngine?: number | 1;
     /**  WebSocket 重连配置 */
     reconnect?: ReconnectConfig;
-    watermarkParmas?: any;
+    waterMarkParams?: WaterMarkParams[];
     /**
      * 非 HLS 取流的传输方式，默认 "jsdecoder"（现状行为）
      *
@@ -930,8 +980,8 @@ declare class EZopenPlayer extends EventEmitter {
     __videoInfo: any;
     /** 音频信息 */
     __audioInfo: any;
-    _waterMarkParams: any;
-    _waterMarkImageParams: WaterMarkImageParams | null;
+    _waterMarkParams: WaterMarkParams[];
+    _waterMarkImageParams: WaterMarkImageParams[];
     _decoderStatus: Partial<WasmDecoderStatue>;
     /** ll-hls 回放时间 */
     _hlsPBOSDTime: Date | null;
@@ -1171,10 +1221,10 @@ declare class EZopenPlayer extends EventEmitter {
     };
     /**
      * @description 设置水印
-     * @param {WaterMarkParams} params
+     * @param {SetWaterMarkParam} params
      * @returns {Promise<any>}
      */
-    setWaterMark(params: WaterMarkParams): Promise<unknown>;
+    setWaterMark(params: SetWaterMarkParam): Promise<unknown>;
     /**
      * @description 设置图片水印，传 null 关闭
      * @param {WaterMarkImageParams | null} params
