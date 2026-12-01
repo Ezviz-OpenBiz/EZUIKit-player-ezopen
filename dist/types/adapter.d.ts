@@ -1294,7 +1294,6 @@ declare class JSPlugin {
     g_port: number;
     get isHls(): boolean | undefined;
     get isLive(): boolean;
-    get bPlay(): boolean;
     get iRate(): number;
     set playURL(url: string);
     get playURL(): string;
