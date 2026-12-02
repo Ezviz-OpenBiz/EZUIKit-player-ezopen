@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@ezuikit/player-plugin-record':
-        specifier: 9.3.0-beta.1
-        version: 9.3.0-beta.1
+        specifier: 9.3.1-beta.2
+        version: 9.3.1-beta.2
       '@ezuikit/utils-i18n':
         specifier: ^2.0.1
         version: 2.0.1
@@ -41,8 +41,8 @@ importers:
 
 packages:
 
-  '@ezuikit/player-plugin-record@9.3.0-beta.1':
-    resolution: {integrity: sha512-qkzwxuwT4UyyYs9dI2d3PbTsYhHRpyWrZtI4T/npbKU740muwoRPpehT1o5WBPyln1CHSTwjM87GmIEx5b5EIQ==}
+  '@ezuikit/player-plugin-record@9.3.1-beta.2':
+    resolution: {integrity: sha512-HDAO9K6AeGvj1luqy+C9R+Nn0zulcuET8wcuKvgc4pmz3gRxq2ShtYseIBdSOYbp2w8iiQgPM26X1R5p/eg8Aw==}
 
   '@ezuikit/utils-i18n@2.0.1':
     resolution: {integrity: sha512-846z2bDpCxioTBO3KG8Uw8QUFa6hzquSzmZKWPO6fjT3P4v6zNnXRz+Z3JCPlXnc4eesi03A+JmMAU6m5KI4gg==}
@@ -75,7 +75,7 @@ packages:
 
 snapshots:
 
-  '@ezuikit/player-plugin-record@9.3.0-beta.1':
+  '@ezuikit/player-plugin-record@9.3.1-beta.2':
     dependencies:
       '@ezuikit/utils-tools': 2.0.11
 

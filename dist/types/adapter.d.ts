@@ -1336,7 +1336,7 @@ declare class JSPlugin {
      * @returns {none} 无
      */
     JS_Disable3DZoom(): none;
-    JS_StartSave(fileName: string | undefined, stopCallback: any, secretKey: any): any;
+    JS_StartSave(fileName: string | undefined, stopCallback: any, options: any): any;
     JS_StopSave(download?: boolean): any;
     _JSPlayM4_GetFrameInfo(): IFrameInfo;
     _JSPlayM4_SetDisplayRegion(left: any, right: any, top: any, bottom: any, flag: boolean | undefined, isFullScreen: any): boolean;

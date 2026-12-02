@@ -2,12 +2,12 @@
 # yarn lockfile v1
 
 
-"@ezuikit/player-plugin-record@9.3.0-beta.1":
-  version "9.3.0-beta.1"
-  resolved "https://registry.yarnpkg.com/@ezuikit/player-plugin-record/-/player-plugin-record-9.3.0-beta.1.tgz#7c7b7103c1a69d7535210a03ac936eea1108d3d6"
-  integrity sha512-qkzwxuwT4UyyYs9dI2d3PbTsYhHRpyWrZtI4T/npbKU740muwoRPpehT1o5WBPyln1CHSTwjM87GmIEx5b5EIQ==
+"@ezuikit/player-plugin-record@9.3.1-beta.2":
+  version "9.3.1-beta.2"
+  resolved "https://registry.yarnpkg.com/@ezuikit/player-plugin-record/-/player-plugin-record-9.3.1-beta.2.tgz#c851866f8724677413afba08bb3abd6c0c8bc4da"
+  integrity sha512-HDAO9K6AeGvj1luqy+C9R+Nn0zulcuET8wcuKvgc4pmz3gRxq2ShtYseIBdSOYbp2w8iiQgPM26X1R5p/eg8Aw==
   dependencies:
-    "@ezuikit/utils-tools" "^2.0.7"
+    "@ezuikit/utils-tools" "^2.0.11"
 
 "@ezuikit/utils-i18n@^2.0.1":
   version "2.0.1"
@@ -33,7 +33,7 @@
   resolved "https://registry.yarnpkg.com/@ezuikit/utils-tools/-/utils-tools-2.0.11.tgz#331e411d69219d63ae9ed7044cfdca70787a3ee7"
   integrity sha512-yG3wPfVJw9iEkWArwIXbhJc0OP/lH9z5BM+fmEms+RdLS8KDR5NVnKR2mdsVDuMkPC9ycWe1XmYBTSbgeGJDRA==
 
-"@ezuikit/utils-tools@^2.0.5", "@ezuikit/utils-tools@^2.0.7":
+"@ezuikit/utils-tools@^2.0.5":
   version "2.0.7"
   resolved "https://registry.yarnpkg.com/@ezuikit/utils-tools/-/utils-tools-2.0.7.tgz#96053009c89a894242deda4e1bd2bfed9c229603"
   integrity sha512-phxKRP17FunG0cwLLK951V18x96EzwO5XSfZ+FfI4jv8agbujV5HtY709lpXM0H5j4XC7pZryT70wjdRFASQgA==
