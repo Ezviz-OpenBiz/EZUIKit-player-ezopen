@@ -520,14 +520,17 @@ declare class PlayerWindow {
     id: string;
     width: number;
     height: number;
-    private _canvasWidth;
-    private _canvasHeight;
+    private readonly _canvasWidth;
+    private readonly _canvasHeight;
     dpr: number;
     canvasId: string;
     $canvas: HTMLCanvasElement | null;
     _options: IPlayerWindowOptions;
     private readonly _$container;
     private readonly _player;
+    __EZOPEN__CANVAS_MIN_SIZE__: number;
+    __EZOPEN__CANVAS_MAX_SIZE__: number;
+    __EZOPEN__CANVAS_MAX_SIZE_DPR1__: number;
     constructor(options: IPlayerWindowOptions);
     /**
      * @description 渲染播放器窗口
@@ -544,11 +547,13 @@ declare class PlayerWindow {
     destroy(): void;
     private _removeCanvas;
     /**
-     * 重置视频的分辨率
-     * @param {number} width 宽度
-     * @param {number} height 高度
+     * 重置canvas的尺寸
      */
-    resize(width: number, height: number): void;
+    resize(): void;
+    /**
+     * 根据视频宽高 * dpr 设置 canvas 尺寸，最大边超过上限时（dpr > 1 为 2500，dpr <= 1 为 1920）以最大边为准等比缩放，缩放后任一边不大于 __EZOPEN__CANVAS_MIN_SIZE__ 则不设置
+     */
+    private _setResolutionSizeByVideo;
     /**
      *
      * @param {boolean} remove 是否移除
@@ -851,6 +856,8 @@ interface EZopenPlayerOptions extends PlayerOptions {
      * 实际的改写与重取在 io 门面完成（见该包 README「自动切主码流」）。
      */
     forceStreamSwitch?: boolean;
+    /** 启用视频分辨率渲染， 默认 true */
+    enableResolutionRender?: boolean;
 }
 declare class EZopenPlayer extends EventEmitter {
     _options: EZopenPlayerOptions | undefined;
@@ -1010,6 +1017,10 @@ declare class EZopenPlayer extends EventEmitter {
      * 0: v3-soft  1: v3-hard  2:v1-soft
      */
     private _decodeEngine;
+    /**
+     * 首帧已经显示
+     */
+    firstFrameDisplayed: boolean;
     constructor(options: EZopenPlayerOptions);
     get width(): number;
     get height(): number;
@@ -1098,8 +1109,8 @@ declare class EZopenPlayer extends EventEmitter {
      * @returns {void}
      */
     resize(width?: number | string, height?: number | string): Promise<{
-        width: string | number | undefined;
-        height: string | number | undefined;
+        width: number;
+        height: number;
     }>;
     /**
      * 设置音量
