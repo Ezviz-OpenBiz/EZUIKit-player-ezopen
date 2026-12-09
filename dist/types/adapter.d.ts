@@ -941,6 +941,7 @@ declare class EZopenPlayer extends EventEmitter {
      * v9.x 中会移除， 请使用 player.on, emit.emit, player.off, player.once, player.removeAllListeners
      */
     event: any;
+    url: string;
     initializing: boolean;
     loading: boolean;
     /** 是否在播放中 */
@@ -949,8 +950,6 @@ declare class EZopenPlayer extends EventEmitter {
     volume: number;
     /** 已经销毁 */
     destroyed: boolean;
-    /** 播放地址 query */
-    urlInfo: Partial<EzopenURL>;
     /** 设备能力集 */
     deviceCapacity: Partial<DeviceCapacityRes>;
     deviceInfo: Partial<DeviceInfoRes>;
@@ -1161,8 +1160,9 @@ declare class EZopenPlayer extends EventEmitter {
     /**
      * 设置播放速度 (动态设置倍速画面效果有延时)
      * @param {0.5 | 1 | 2 | 4 | 8 | 16 | 32} rate 倍速 需要是2的倍数， 不然不支持
+     * @param {boolean} sendCmd  是否发送取倍速流指令， 默认取
      */
-    setPlaybackRate(rate: number): void;
+    setPlaybackRate(rate: number, sendCmd?: boolean): void;
     /**
      * @description seek 新的位置 需要设备支持
      * @param {string} startTime 开始时间 YYYYMMDDThhmmssZ
@@ -1271,6 +1271,7 @@ declare class EZopenPlayer extends EventEmitter {
      */
     setStreamInfoCallBackType(type: 0 | 1, cb?: StreamInfoCallBackFn): void;
     _addEventListener(): void;
+    get urlInfo(): Partial<EzopenURL>;
     /**
      * 是否是 hls 直播， 优先使用用户传的值， 如果你没有传值（boolean），则根据 m3u8 的解析结果进行判断
      * @returns {boolean}
@@ -1279,11 +1280,11 @@ declare class EZopenPlayer extends EventEmitter {
     /**
      * 播放地址是 hls
      */
-    get isHls(): boolean | undefined;
+    get isHls(): boolean;
     /**
      * 播放地址是萤石的 ll-hls 回放
      */
-    get isLLHLSPB(): boolean | undefined;
+    get isLLHLSPB(): boolean;
     /**
      * 片段列表
      */
@@ -1303,9 +1304,8 @@ declare class JSPlugin {
     nHeight: number;
     oStreamClient: StreamIO.default;
     g_port: number;
-    get isHls(): boolean | undefined;
+    get isHls(): boolean;
     get isLive(): boolean;
-    get iRate(): number;
     set playURL(url: string);
     get playURL(): string;
     set FECSplitIds(ids: string | undefined);
