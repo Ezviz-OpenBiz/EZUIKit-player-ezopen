@@ -549,7 +549,7 @@ declare class PlayerWindow {
     /**
      * 重置canvas的尺寸
      */
-    resize(): void;
+    resize(width?: number, height?: number): void;
     /**
      * 根据视频宽高 * dpr 设置 canvas 尺寸，最大边超过上限时（dpr > 1 为 2500，dpr <= 1 为 1920）以最大边为准等比缩放，缩放后任一边不大于 __EZOPEN__CANVAS_MIN_SIZE__ 则不设置
      */
@@ -856,8 +856,8 @@ interface EZopenPlayerOptions extends PlayerOptions {
      * 实际的改写与重取在 io 门面完成（见该包 README「自动切主码流」）。
      */
     forceStreamSwitch?: boolean;
-    /** 启用视频分辨率渲染， 默认 true */
-    enableResolutionRender?: boolean;
+    /** 关闭视频分辨率渲染， 默认 false */
+    closeResolutionRender?: boolean;
 }
 declare class EZopenPlayer extends EventEmitter {
     _options: EZopenPlayerOptions | undefined;
