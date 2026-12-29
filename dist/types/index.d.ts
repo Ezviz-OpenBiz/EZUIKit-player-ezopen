@@ -529,8 +529,8 @@ declare class PlayerWindow {
     private readonly _$container;
     private readonly _player;
     __EZOPEN__CANVAS_MIN_SIZE__: number;
-    __EZOPEN__CANVAS_MAX_SIZE__: number;
-    __EZOPEN__CANVAS_MAX_SIZE_DPR1__: number;
+    /** canvas 最大边默认值 [width, height] */
+    __EZOPEN__CANVAS_MAX_SIZE_DEFAULT__: [number, number];
     constructor(options: IPlayerWindowOptions);
     /**
      * @description 渲染播放器窗口
@@ -551,7 +551,15 @@ declare class PlayerWindow {
      */
     resize(width?: number, height?: number): void;
     /**
-     * 根据视频宽高 * dpr 设置 canvas 尺寸，最大边超过上限时（dpr > 1 为 2500，dpr <= 1 为 1920）以最大边为准等比缩放，缩放后任一边不大于 __EZOPEN__CANVAS_MIN_SIZE__ 则不设置
+     * 获取 canvas 最大边限制 [width, height]，未配置时取默认值 [2000, 2000]
+     */
+    private _getCanvasMaxSize;
+    /**
+     * 按最大边等比限制尺寸：任一边超出对应最大值时，以两者中更小的缩放比等比缩小
+     */
+    private _clampSizeByMaxSide;
+    /**
+     * 根据视频宽高 * dpr 设置 canvas 尺寸，超出最大边（canvasMaxSize，默认 [2000, 2000]）时以最大边为准等比缩放，缩放后任一边不大于 __EZOPEN__CANVAS_MIN_SIZE__ 则不设置
      */
     private _setResolutionSizeByVideo;
     /**
@@ -858,6 +866,12 @@ interface EZopenPlayerOptions extends PlayerOptions {
     forceStreamSwitch?: boolean;
     /** 关闭视频分辨率渲染， 默认 false */
     closeResolutionRender?: boolean;
+    /**
+     * canvas 最大边限制 [width, height]，默认 [2000, 2000]。
+     * 计算 canvas 尺寸后，任一边超出对应最大值时按等比缩放，使两边都不超过最大值，
+     * 缩放后任一边不大于 __EZOPEN__CANVAS_MIN_SIZE__(16) 则不设置尺寸。
+     */
+    canvasMaxSize?: [number, number];
 }
 declare class EZopenPlayer extends EventEmitter {
     _options: EZopenPlayerOptions | undefined;

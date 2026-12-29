@@ -21,8 +21,8 @@ importers:
         specifier: 2.0.0
         version: 2.0.0
       '@ezuikit/utils-tools':
-        specifier: ^2.0.13
-        version: 2.0.13
+        specifier: ^2.0.14
+        version: 2.0.14
       dayjs:
         specifier: ^1.11.10
         version: 1.11.23
@@ -53,8 +53,8 @@ packages:
   '@ezuikit/utils-service@2.0.0':
     resolution: {integrity: sha512-CBCPMw3uwd/vCh/YS+fZPMJrmg0LmCPO5bVkAon6VxjJJxwpVNcVb15sNbZyGR52JYt3wq7UEhnqHMprHnCSEA==}
 
-  '@ezuikit/utils-tools@2.0.13':
-    resolution: {integrity: sha512-CJfZO/aPToj40tpfyGnGhgmK82YP6RfkQ7tMXdNce5WTMuFatJZ8uAI7SqJnD2sZPJ8D/GiGdnbbBGE1CAIONg==}
+  '@ezuikit/utils-tools@2.0.14':
+    resolution: {integrity: sha512-oyYXA5PtdLuSyttquLPdCVoD6LfYdkomeF24s4ZHiOdQ1er3JkGXADDsG6ti7G8LUGoofoXJoPSTK3/3NQqwDA==}
 
   dayjs@1.11.23:
     resolution: {integrity: sha512-QDTCU0M0MxR3hQfnlDJfwekQiaanm1ubOD231u73WBckQ/fsamwRLiE2GBz6D3a/xF1NgfiDLJjXBa1hYOYTtQ==}
@@ -77,7 +77,7 @@ snapshots:
 
   '@ezuikit/player-plugin-record@9.3.1':
     dependencies:
-      '@ezuikit/utils-tools': 2.0.13
+      '@ezuikit/utils-tools': 2.0.14
 
   '@ezuikit/utils-i18n@2.0.1':
     dependencies:
@@ -87,9 +87,9 @@ snapshots:
 
   '@ezuikit/utils-service@2.0.0':
     dependencies:
-      '@ezuikit/utils-tools': 2.0.13
+      '@ezuikit/utils-tools': 2.0.14
 
-  '@ezuikit/utils-tools@2.0.13': {}
+  '@ezuikit/utils-tools@2.0.14': {}
 
   dayjs@1.11.23: {}
 
