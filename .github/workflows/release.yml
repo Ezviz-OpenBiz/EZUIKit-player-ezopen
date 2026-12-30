@@ -1,6 +1,4 @@
-# 整个流程的名字
-name: Release
-# 触发时机，在 tag 被 push 操作触发
+name: NPM Publish
 on:
   push:
     tags:
@@ -10,114 +8,128 @@ permissions:
   id-token: write # Required for OIDC
   contents: write
 
-# 任务，定义个changelog 的任务
 jobs:
-  changelog:
-    name: Release
+  publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - name: Use Node.js 18.x
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # 重要：确保 Lerna 能识别 Git Tag
+
+      # 设置 Node
+      - name: Setup Node
         uses: actions/setup-node@v6
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - uses: pnpm/action-setup@v5
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
         with:
-          version: 8
+          version: 10
 
-      # 安装依赖
-      - name: Install dependencies
+      - name: pnpm Install dependencies
+        run: pnpm install
+
+      - name: Get Changed Packages and Publish
+        # env:
+        #   NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          pnpm install --no-frozen-lockfile
+          # optionally ensure always-auth is not set
+          npm config delete always-auth || true
+          pnpm config delete always-auth || true
 
-      - name: Check file versions
-        run: |
-          files="dist/index.js dist/index.esm.js package.json"
+          # 1. 获取变动的包列表 (JSON 格式)
+          # 使用 || echo "[]" 防止无变动时 CI 报错停止
+          CHANGED_JSON=$(npx lerna changed --json --loglevel=silent || echo "[]")
 
-          version=""
-          inconsistent=false
+          echo "Detected changes: $CHANGED_JSON"
 
-          for file in $files; do
-            if [ ! -f "$file" ]; then
-              echo "缺少文件: $file"
-              inconsistent=true
-              continue
-            fi
-            v=$(head -3 "$file" | grep -Eo '([0-9]+\.[0-9]+\.[0-9]+)+(-[a-z]+\.[0-9]+)?')
-            if [ -z "$v" ]; then
-              echo "文件 $file 未检测到版本号"
-              inconsistent=true
-              continue
-            fi
-            if [ -z "$version" ]; then
-              version="$v"
-            else
-              if [ "$version" != "$v" ]; then
-                echo "文件 $file 的版本号 $v 与其它文件版本号 $version 不一致"
-                inconsistent=true
+          # 2. 解析 JSON 并循环发布
+          # 遍历 JSON 数组中的每一个对象，提取 name 和 version
+          while read -r pkg; do
+            NAME=$(echo "$pkg" | jq -r '.name')
+            VERSION=$(echo "$pkg" | jq -r '.version')
+            LOCATION=$(echo "$pkg" | jq -r '.location')
+
+            echo "Processing $NAME at version $VERSION..."
+
+            # 3. 校验 dist 产物版本号与 package.json 一致
+            for file in "$LOCATION/dist/index.js" "$LOCATION/dist/index.esm.js"; do
+              if [ ! -f "$file" ]; then
+                continue
               fi
+              v=$(head -3 "$file" | grep -Eo '([0-9]+\.[0-9]+\.[0-9]+)+(-[a-z]+\.[0-9]+)?' | head -1 || true)
+              if [ -z "$v" ]; then
+                echo "文件 $file 未检测到版本号"
+                exit 1
+              fi
+              if [ "$v" != "$VERSION" ]; then
+                echo "文件 $file 的版本号 $v 与 package.json 的版本号 $VERSION 不一致，禁止发布！"
+                exit 1
+              fi
+            done
+
+            # 4. 判断版本号，决定 tag
+            # 逻辑：如果版本号包含字符（如 1.0.0-beta.1），发布到 beta 标签；否则发布到 latest
+            if [[ "$VERSION" == *"-"* ]]; then
+              # 取出 '-' 后的预发行部分，去掉 build metadata (+...)，再取第一个 dot 之前的标识
+              prerelease="${VERSION#*-}"        # e.g. "alpha.1" 或 "beta.2+exp"
+              prerelease="${prerelease%%+*}"   # remove +buildmeta -> "alpha.1"
+              label="${prerelease%%.*}"        # "alpha" 或 "beta" 或 "rc"
+
+              # 映射预发行 label 到 npm tag（根据需要调整映射）
+              case "$label" in
+                alpha) TAG="alpha" ;;
+                beta)  TAG="beta" ;;
+                rc)    TAG="beta" ;;   # 将 rc 映射到 beta（如需 rc 标签改为 TAG="rc"）
+                *)     TAG="beta" ;;   # 其他未知的预发行标识默认走 beta（可改为其它策略）
+              esac
+            else
+              TAG="latest"
             fi
-          done
 
-          if [ "$inconsistent" = true ]; then
-            echo "版本号不一致，禁止推送！"
-            exit 1
-          fi
+            echo "Publishing $NAME@$VERSION with tag [$TAG]"
 
-          echo "所有文件版本号一致: $version"
+            # 5. 执行针对性发布
+            # 使用 from-package 确保发布的是当前 package.json 里的版本
+            pnpm --filter "$NAME" publish --access public --tag "$TAG" --no-git-checks
+          done < <(echo "$CHANGED_JSON" | jq -c '.[]')
 
-      # 获取 tag 的版本类型（仅支持 正式版、alpha和beta版）
-      - name: Determine release tag
-        id: determine_tag
+      - name: Create release archives
         run: |
-          TAG=$(echo "${GITHUB_REF}" | sed 's/refs\/tags\/\(.*\)/\1/')
-          if [[ "$TAG" =~ -alpha ]]; then
-            echo "tag=alpha" >> "$GITHUB_OUTPUT"
-          elif [[ "$TAG" =~ -beta ]]; then
-            echo "tag=beta" >> "$GITHUB_OUTPUT"
-          elif [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "tag=latest" >> "$GITHUB_OUTPUT"
-          else
-            echo "Unsupported version detected. Terminating."
-            exit 1
-          fi
-      # # 打包
-      # - name: Build Packages
-      #   run: pnpm run build
-      # 发布npm 发布前执行了prepublishOnly
-      - name: Publish npm
-        run: npm publish --tag ${{ steps.determine_tag.outputs.tag }} --access public
+          mkdir -p release
+          CHANGED_JSON=$(npx lerna changed --json --loglevel=silent || echo "[]")
 
-      - name: Build sha
+          while read -r pkg; do
+            NAME=$(echo "$pkg" | jq -r '.name' | sed 's#.*/##')
+            VERSION=$(echo "$pkg" | jq -r '.version')
+            LOCATION=$(echo "$pkg" | jq -r '.location')
+            ARCHIVE="${NAME}-${VERSION}"
+
+            echo "Archiving $ARCHIVE from $LOCATION"
+            # 创建包含 dist 和 package.json 的 zip 包
+            (cd "$LOCATION" && zip -r "$OLDPWD/release/${ARCHIVE}.zip" dist/ package.json)
+            # 创建包含 dist 和 package.json 的 tar.gz 包
+            (cd "$LOCATION" && tar -czf "$OLDPWD/release/${ARCHIVE}.tar.gz" dist/ package.json)
+          done < <(echo "$CHANGED_JSON" | jq -c '.[]')
+
+      ## 创建 Release.txt 文件，内容为当前提交的 SHA 值
+      - name: Build Release.txt
         run: echo ${{ github.sha }} > Release.txt
       - name: Test
         run: cat Release.txt
-      # 打包 dist 为自定义压缩包
-      - name: Create release archive
-        run: |
-          PKG_NAME=$(node -p "require('./package.json').name.replace('@ezuikit/', '')")
-          VERSION=$(node -p "require('./package.json').version")
-          ARCHIVE_NAME="${PKG_NAME}-${VERSION}"
-
-          # 创建包含 dist 和 package.json 的 zip 包
-          zip -r "${ARCHIVE_NAME}.zip" dist/ package.json
-
-          # 创建包含 dist 和 package.json 的 tar.gz 包
-          tar -czf "${ARCHIVE_NAME}.tar.gz" dist/ package.json
-
-          echo "archive_name=${ARCHIVE_NAME}" >> "$GITHUB_OUTPUT"
-        id: archive
 
       # 自动创建 GitHub Release
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
           generate_release_notes: true
-          prerelease: ${{ steps.determine_tag.outputs.tag != 'latest' }}
+          prerelease: ${{ contains(github.ref_name, '-') }}
           files: |
-            ${{ steps.archive.outputs.archive_name }}.zip
-            ${{ steps.archive.outputs.archive_name }}.tar.gz
+            release/*.zip
+            release/*.tar.gz
             Release.txt

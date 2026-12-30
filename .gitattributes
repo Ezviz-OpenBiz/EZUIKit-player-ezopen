@@ -5,3 +5,6 @@
 node_modules/     export-ignore
 examples/        export-ignore
 demos/           export-ignore
+release/         export-ignore
+lerna.json       export-ignore
+pnpm-workspace.yaml export-ignore

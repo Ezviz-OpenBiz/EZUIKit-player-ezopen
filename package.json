@@ -1,47 +1,31 @@
 {
-  "name": "@ezuikit/player-ezopen",
-  "version": "9.4.0-beta.1",
-  "description": "萤石ezopne协议播放器",
-  "main": "dist/index.js",
-  "umd": "dist/index.umd.js",
-  "types": "dist/types/index.d.ts",
-  "module": "dist/index.esm.js",
+  "name": "EZUIKit-player-ezopen",
+  "version": "0.0.0",
+  "description": "ezuikit player ezopen protocol packages",
   "scripts": {
-    "dev": "npm run clean && cross-env NODE_ENV=development rollup --config rollup.config.js --bundleConfigAsCjs --watch",
-    "build": "npm run clean && cross-env NODE_ENV=production rollup --config rollup.config.js --bundleConfigAsCjs",
-    "test": "jest",
-    "prebuild": "npm run clean",
-    "clean": "rimraf docs dist coverage",
-    "lint": "eslint .",
-    "fmt": "prettier --write \"packages/**/src/**/*.{js,ts,json,md}\"",
-    "docs": "typedoc --tsconfig typedoc.config.js --exclude **/*.js"
+    "build:example": "pnpm --filter \"@examples/*\" run build"
   },
-  "files": [
-    "dist",
-    "!dist/**/*.map"
-  ],
+  "files": [],
   "keywords": [],
   "author": "Ezviz-OpenBiz",
   "license": "MIT",
-  "dependencies": {
-    "@ezuikit/player-plugin-record": "9.3.1",
-    "@ezuikit/utils-i18n": "^2.0.1",
-    "@ezuikit/utils-logger": "^2.1.0",
-    "@ezuikit/utils-service": "2.0.0",
-    "@ezuikit/utils-tools": "^2.0.14",
-    "dayjs": "^1.11.10",
-    "deepmerge": "^4.3.1",
-    "eventemitter3": "^5.0.1",
-    "screenfull": "^5.2.0",
-    "ua-parser-js": "1.0.37"
+  "devDependencies": {
+    "rimraf": "^6.1.2",
+    "lerna": "8.2.4"
+  },
+  "engines": {
+    "node": ">=18.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Ezviz-OpenBiz/EZUIKit-player-ezopen.git"
   },
-  "homepage": "https://github.com/Ezviz-OpenBiz/EZUIKit-player-ezopen#readme",
-  "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org/"
-  }
+  "bugs": {
+    "url": "https://github.com/Ezviz-OpenBiz/EZUIKit-player-ezopen/issues"
+  },
+  "homepage": "https://github.com/Ezviz-OpenBiz/EZUIKit-player-ezopen#readme"
 }

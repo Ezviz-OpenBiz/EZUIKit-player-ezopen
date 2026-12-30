@@ -1,36 +1,44 @@
+node_modules
+coverage
+.nyc_output
+*.log
+.idea
+compiled
+.awcache
+.rpt2_cache
+docs
+stats.html
+.DS_Store
+.vscode
+.setting
+build/
+.next/
+examples/*/dist
+npm-debug.log*
+npm-error.log*
+lerna-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 node_modules/
-lerna-debug.log
-build
 .DS_Store
 
 logs
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
 
 *.map
 **/*.map
 
-coverage
-
-node_modules
+release/
 dist-ssr
 *.local
-
 .vite
-.next
 out
-
-stats.html
 
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
 .idea
-.DS_Store
 *.suo
 *.ntvs*
 *.njsproj
@@ -40,7 +48,3 @@ stats.html
 ezuikit_static/
 flv_decoder/
 hls_decoder/
-
-with-qiankun/docker/main
-with-qiankun/docker/with-vite-react-app
-with-qiankun/docker/with-vite-vue-app
